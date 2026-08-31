@@ -449,7 +449,7 @@
             <path d="M1 1 11 6 1 11Z" fill="var(--orange-dark)"></path>
           </marker>
           <clipPath id="main-flow-clip">
-            <rect x="70" y="250" width="1060" height="60" rx="2"></rect>
+            <rect x="70" y="330" width="1060" height="60" rx="2"></rect>
           </clipPath>
           <filter id="stopper-shadow" x="-30%" y="-30%" width="160%" height="160%">
             <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#172b3a" flood-opacity="0.22"></feDropShadow>
@@ -457,84 +457,84 @@
         </defs>
 
         <!-- U-tube and unified Y-shaped gas branch -->
-        <path class="pipe-wall" d="M560 310 L560 610 C560 714 650 765 735 728 C787 705 800 660 800 610 L800 135 M800 135 L740 75 M800 135 L865 70"
+        <path class="pipe-wall" d="M560 390 L560 610 C560 714 650 765 735 728 C787 705 800 660 800 610 L800 120 M800 120 L740 60 M800 120 L865 55"
               fill="none" stroke-width="74" stroke-linecap="butt" stroke-linejoin="round"></path>
-        <path class="pipe-gas" d="M560 310 L560 610 C560 714 650 765 735 728 C787 705 800 660 800 610 L800 135 M800 135 L740 75 M800 135 L865 70"
+        <path class="pipe-gas" d="M560 390 L560 610 C560 714 650 765 735 728 C787 705 800 660 800 610 L800 120 M800 120 L740 60 M800 120 L865 55"
               fill="none" stroke-width="58" stroke-linecap="butt" stroke-linejoin="round"></path>
 
         <!-- Dynamic liquid column -->
-        <path class="liquid-stroke" id="u-liquid" d="M560 300 L560 610 C560 714 650 765 735 728 C787 705 800 660 800 610 L800 280"
+        <path class="liquid-stroke" id="u-liquid" d="M560 380 L560 610 C560 714 650 765 735 728 C787 705 800 660 800 610 L800 360"
               fill="none" stroke-width="58" stroke-linecap="butt" stroke-linejoin="round"></path>
 
         <!-- Continuous main pipe, drawn in front of the independent right leg -->
         <g aria-label="Continuous main liquid flow channel">
-          <rect class="main-liquid" x="70" y="250" width="1060" height="60"></rect>
-          <path class="pipe-wall" d="M70 250 H1130 M70 310 H523 M597 310 H1130" fill="none" stroke-width="7" stroke-linecap="round"></path>
-          <path class="liquid-highlight" d="M82 265 H1118" fill="none" stroke-width="14" stroke-linecap="round"></path>
+          <rect class="main-liquid" x="70" y="330" width="1060" height="60"></rect>
+          <path class="pipe-wall" d="M70 330 H1130 M70 390 H523 M597 390 H1130" fill="none" stroke-width="7" stroke-linecap="round"></path>
+          <path class="liquid-highlight" d="M82 345 H1118" fill="none" stroke-width="14" stroke-linecap="round"></path>
           <g clip-path="url(#main-flow-clip)" aria-hidden="true">
-            <circle class="flow-particle" cx="170" cy="288" r="8"></circle>
-            <circle class="flow-particle" cx="380" cy="288" r="8"></circle>
-            <circle class="flow-particle" cx="590" cy="288" r="8"></circle>
-            <circle class="flow-particle" cx="800" cy="288" r="8"></circle>
-            <circle class="flow-particle" cx="1010" cy="288" r="8"></circle>
+            <circle class="flow-particle" cx="170" cy="368" r="8"></circle>
+            <circle class="flow-particle" cx="380" cy="368" r="8"></circle>
+            <circle class="flow-particle" cx="590" cy="368" r="8"></circle>
+            <circle class="flow-particle" cx="800" cy="368" r="8"></circle>
+            <circle class="flow-particle" cx="1010" cy="368" r="8"></circle>
           </g>
         </g>
 
         <!-- T-junction side walls and uninterrupted liquid connection -->
-        <path class="pipe-wall" d="M523 310 V338 M597 310 V338" fill="none" stroke-width="7" stroke-linecap="round"></path>
-        <rect class="main-liquid" x="531" y="300" width="58" height="46"></rect>
+        <path class="pipe-wall" d="M523 390 V418 M597 390 V418" fill="none" stroke-width="7" stroke-linecap="round"></path>
+        <rect class="main-liquid" x="531" y="380" width="58" height="46"></rect>
 
         <!-- Foreground bridge: the Y-tube crosses in front of the continuous main channel -->
         <g aria-label="Y-shaped gas tube crossing in front of the main liquid channel">
-          <path class="pipe-wall" d="M800 220 V340" fill="none" stroke-width="74" stroke-linecap="butt"></path>
-          <rect id="front-leg-gas" x="771" y="220" width="58" height="60" fill="var(--gas)"></rect>
-          <rect id="front-leg-liquid" class="main-liquid" x="771" y="280" width="58" height="60"></rect>
+          <path class="pipe-wall" d="M800 300 V420" fill="none" stroke-width="74" stroke-linecap="butt"></path>
+          <rect id="front-leg-gas" x="771" y="300" width="58" height="60" fill="var(--gas)"></rect>
+          <rect id="front-leg-liquid" class="main-liquid" x="771" y="360" width="58" height="60"></rect>
         </g>
 
         <!-- Gas direction animation overlays -->
-        <path class="gas-motion gas-guide gas-in-motion" d="M700 35 L777 112"></path>
-        <path class="gas-motion gas-guide gas-out-motion" d="M823 112 L900 35"></path>
+        <path class="gas-motion gas-guide gas-in-motion" d="M720 40 L777 97"></path>
+        <path class="gas-motion gas-guide gas-out-motion" d="M823 97 L900 20"></path>
 
         <!-- Foam stopper and zero reference -->
         <g id="foam-stopper" transform="translate(0 0)" filter="url(#stopper-shadow)" aria-label="Light foam stopper">
-          <rect x="767" y="266" width="66" height="28" rx="8" fill="var(--orange)" stroke="var(--orange-dark)" stroke-width="5"></rect>
-          <path d="M778 280 H822" stroke="#ffd4a5" stroke-width="5" stroke-linecap="round"></path>
+          <rect x="767" y="346" width="66" height="28" rx="8" fill="var(--orange)" stroke="var(--orange-dark)" stroke-width="5"></rect>
+          <path d="M778 360 H822" stroke="#ffd4a5" stroke-width="5" stroke-linecap="round"></path>
         </g>
 
         <!-- Fixed displacement scale: positive Δh is upward -->
         <g aria-label="Displacement scale in centimetres">
-          <text x="668" y="158" class="scale-label" font-size="19" font-weight="500">Δh (cm)</text>
-          <path class="scale-line" d="M700 180 V380" fill="none" stroke-width="3"></path>
-          <path class="scale-line" d="M688 180 H712 M692 230 H708 M688 280 H712 M692 330 H708 M688 380 H712" fill="none" stroke-width="3"></path>
-          <text x="722" y="186" class="scale-label" font-size="17">+50</text>
-          <text x="722" y="236" class="scale-label" font-size="17">+25</text>
-          <text x="722" y="286" class="scale-label" font-size="17">0</text>
-          <text x="722" y="336" class="scale-label" font-size="17">−25</text>
-          <text x="722" y="386" class="scale-label" font-size="17">−50</text>
+          <text x="668" y="128" class="scale-label" font-size="19" font-weight="500">Δh (cm)</text>
+          <path class="scale-line" d="M700 160 V560" fill="none" stroke-width="3"></path>
+          <path class="scale-line" d="M688 160 H712 M692 260 H708 M688 360 H712 M692 460 H708 M688 560 H712" fill="none" stroke-width="3"></path>
+          <text x="722" y="166" class="scale-label" font-size="19">+50</text>
+          <text x="722" y="266" class="scale-label" font-size="19">+25</text>
+          <text x="722" y="366" class="scale-label" font-size="19">0</text>
+          <text x="722" y="466" class="scale-label" font-size="19">−25</text>
+          <text x="722" y="566" class="scale-label" font-size="19">−50</text>
         </g>
 
         <!-- Labels and pressure arrows -->
-        <path class="mobile-hide" d="M115 190 H275" stroke="var(--blue)" stroke-width="7" stroke-linecap="round" marker-end="url(#arrow-blue)"></path>
-        <text x="305" y="205" class="blue-label mobile-hide" font-size="34" font-weight="500">Liquid flow</text>
+        <path class="mobile-hide" d="M115 265 H275" stroke="var(--blue)" stroke-width="7" stroke-linecap="round" marker-end="url(#arrow-blue)"></path>
+        <text x="305" y="280" class="blue-label mobile-hide" font-size="34" font-weight="500">Liquid flow</text>
 
-        <text x="485" y="185" font-size="28" font-weight="500">T-tube</text>
-        <path d="M565 195 C555 215 550 232 550 244" stroke="var(--line)" stroke-width="5" fill="none" marker-end="url(#arrow-dark)"></path>
+        <text x="485" y="235" font-size="28" font-weight="500">T-tube</text>
+        <path d="M565 245 C555 275 550 300 550 324" stroke="var(--line)" stroke-width="5" fill="none" marker-end="url(#arrow-dark)"></path>
 
-        <text x="435" y="395" font-size="29" font-style="italic">P<tspan baseline-shift="sub" font-size="18">liq</tspan></text>
-        <path d="M500 365 V455" stroke="var(--line)" stroke-width="5" marker-end="url(#arrow-dark)"></path>
+        <text x="435" y="475" font-size="29" font-style="italic">P<tspan baseline-shift="sub" font-size="18">liq</tspan></text>
+        <path d="M500 440 V530" stroke="var(--line)" stroke-width="5" marker-end="url(#arrow-dark)"></path>
 
-        <text x="905" y="160" class="teal-label" font-size="29" font-style="italic">P(g)</text>
-        <path d="M890 170 V235" stroke="var(--teal)" stroke-width="5" marker-end="url(#arrow-teal)"></path>
+        <text x="945" y="250" class="teal-label" font-size="29" font-style="italic">P(g)</text>
+        <path d="M930 260 V325" stroke="var(--teal)" stroke-width="5" marker-end="url(#arrow-teal)"></path>
 
-        <text x="655" y="29" class="teal-label port-label" font-size="24" font-weight="500">Gas inlet</text>
-        <path d="M700 35 L777 112" stroke="var(--teal)" stroke-width="5" marker-end="url(#arrow-teal)"></path>
-        <text x="880" y="29" class="teal-label port-label" font-size="24" font-weight="500">Gas outlet</text>
-        <path d="M823 112 L900 35" stroke="var(--teal)" stroke-width="5" marker-end="url(#arrow-teal)"></path>
+        <text x="615" y="35" class="teal-label port-label" font-size="24" font-weight="500">Gas inlet</text>
+        <path d="M720 40 L777 97" stroke="var(--teal)" stroke-width="5" marker-end="url(#arrow-teal)"></path>
+        <text x="915" y="35" class="teal-label port-label" font-size="24" font-weight="500">Gas outlet</text>
+        <path d="M823 97 L900 20" stroke="var(--teal)" stroke-width="5" marker-end="url(#arrow-teal)"></path>
 
         <g id="stopper-callout" transform="translate(0 0)" aria-label="Foam stopper callout">
-          <text x="952" y="305" class="orange-label stopper-label desktop-only" font-size="24" font-weight="500">Light foam stopper</text>
-          <text x="952" y="305" class="orange-label stopper-label mobile-only" font-size="24" font-weight="500">Foam stopper</text>
-          <path d="M940 295 C905 290 870 285 840 280" stroke="var(--orange-dark)" stroke-width="4" fill="none" marker-end="url(#arrow-orange)"></path>
+          <text x="952" y="385" class="orange-label stopper-label desktop-only" font-size="24" font-weight="500">Light foam stopper</text>
+          <text x="952" y="385" class="orange-label stopper-label mobile-only" font-size="24" font-weight="500">Foam stopper</text>
+          <path d="M940 375 C905 370 870 365 840 360" stroke="var(--orange-dark)" stroke-width="4" fill="none" marker-end="url(#arrow-orange)"></path>
         </g>
 
         <!-- Live values embedded in the model -->
@@ -591,10 +591,10 @@
       const NATURAL_FREQUENCY = 4;
       const DAMPING_RATIO = 0.45;
       const FIXED_STEP = 1 / 120;
-      const NEUTRAL_Y = 280;
-      const PIXELS_PER_METRE = 200;
-      const CROSSING_TOP_Y = 220;
-      const CROSSING_BOTTOM_Y = 340;
+      const NEUTRAL_Y = 360;
+      const PIXELS_PER_METRE = 400;
+      const CROSSING_TOP_Y = 300;
+      const CROSSING_BOTTOM_Y = 420;
       const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
       const query = new URLSearchParams(window.location.search);
@@ -640,7 +640,7 @@
       }
 
       function liquidPath(foamY) {
-        return `M560 300 L560 610 C560 714 650 765 735 728 C787 705 800 660 800 610 L800 ${foamY.toFixed(2)}`;
+        return `M560 380 L560 610 C560 714 650 765 735 728 C787 705 800 660 800 610 L800 ${foamY.toFixed(2)}`;
       }
 
       function updateDiagramViewport() {
