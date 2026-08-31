@@ -90,6 +90,7 @@
     }
 
     .mobile-break { display: none; }
+    .mobile-only { display: none; }
 
     .control-panel {
       display: grid;
@@ -367,6 +368,11 @@
       .mobile-break { display: initial; }
       .diagram { min-height: 0; }
       .diagram .mobile-hide { display: none; }
+      .diagram .desktop-only { display: none; }
+      .diagram .mobile-only { display: initial; }
+      .diagram .scale-label,
+      .diagram .port-label,
+      .diagram .stopper-label { font-size: 30px; }
       .legend { padding-top: 8px; }
     }
 
@@ -495,8 +501,8 @@
         </g>
 
         <!-- Labels and pressure arrows -->
-        <path d="M115 190 H275" stroke="var(--blue)" stroke-width="7" stroke-linecap="round" marker-end="url(#arrow-blue)"></path>
-        <text x="305" y="205" class="blue-label" font-size="34" font-weight="500">Liquid flow</text>
+        <path class="mobile-hide" d="M115 190 H275" stroke="var(--blue)" stroke-width="7" stroke-linecap="round" marker-end="url(#arrow-blue)"></path>
+        <text x="305" y="205" class="blue-label mobile-hide" font-size="34" font-weight="500">Liquid flow</text>
 
         <text x="485" y="185" font-size="28" font-weight="500">T-tube</text>
         <path d="M565 195 C555 215 550 232 550 244" stroke="var(--line)" stroke-width="5" fill="none" marker-end="url(#arrow-dark)"></path>
@@ -507,13 +513,14 @@
         <text x="905" y="210" class="teal-label" font-size="29" font-style="italic">P(g)</text>
         <path d="M890 170 V235" stroke="var(--teal)" stroke-width="5" marker-end="url(#arrow-teal)"></path>
 
-        <text x="655" y="29" class="teal-label" font-size="24" font-weight="500">Gas inlet</text>
+        <text x="655" y="29" class="teal-label port-label" font-size="24" font-weight="500">Gas inlet</text>
         <path d="M700 35 L777 112" stroke="var(--teal)" stroke-width="5" marker-end="url(#arrow-teal)"></path>
-        <text x="880" y="29" class="teal-label" font-size="24" font-weight="500">Gas outlet</text>
+        <text x="880" y="29" class="teal-label port-label" font-size="24" font-weight="500">Gas outlet</text>
         <path d="M823 112 L900 35" stroke="var(--teal)" stroke-width="5" marker-end="url(#arrow-teal)"></path>
 
         <g id="stopper-callout" transform="translate(0 0)" aria-label="Foam stopper callout">
-          <text x="952" y="480" class="orange-label" font-size="24" font-weight="500">Light foam stopper</text>
+          <text x="952" y="480" class="orange-label stopper-label desktop-only" font-size="24" font-weight="500">Light foam stopper</text>
+          <text x="952" y="480" class="orange-label stopper-label mobile-only" font-size="24" font-weight="500">Foam stopper</text>
           <path d="M940 470 C905 465 870 460 840 455" stroke="var(--orange-dark)" stroke-width="4" fill="none" marker-end="url(#arrow-orange)"></path>
         </g>
 
@@ -620,7 +627,7 @@
       }
 
       function updateDiagramViewport() {
-        diagram.setAttribute("viewBox", window.innerWidth <= 600 ? "300 0 900 800" : "0 0 1200 800");
+        diagram.setAttribute("viewBox", window.innerWidth <= 600 ? "370 0 800 800" : "0 0 1200 800");
       }
 
       function updateVisuals() {
