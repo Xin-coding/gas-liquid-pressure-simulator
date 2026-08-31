@@ -433,7 +433,7 @@
     <section class="diagram-shell" aria-label="Animated pressure difference model">
       <svg class="diagram" id="model-diagram" viewBox="0 0 1200 800" role="img" aria-labelledby="diagram-title diagram-description">
         <title id="diagram-title">Animated gas–liquid pressure difference model</title>
-        <desc id="diagram-description">A continuous liquid pipe feeds a U-tube through a T connection. A foam stopper in the right leg moves in response to the difference between liquid and gas pressure. At equal pressures, the stopper is level with the pressure reference at the centre of the T connection.</desc>
+        <desc id="diagram-description">A continuous liquid pipe feeds a U-tube through a T connection. The right leg of the Y-shaped gas tube passes visually in front of the main liquid channel. A foam stopper in that right leg moves in response to the difference between liquid and gas pressure. At equal pressures, the stopper is level with the pressure reference at the centre of the T connection.</desc>
 
         <defs>
           <marker id="arrow-blue" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
@@ -484,6 +484,13 @@
         <path class="pipe-wall" d="M523 310 V338 M597 310 V338" fill="none" stroke-width="7" stroke-linecap="round"></path>
         <rect class="main-liquid" x="531" y="300" width="58" height="46"></rect>
 
+        <!-- Foreground bridge: the Y-tube crosses in front of the continuous main channel -->
+        <g aria-label="Y-shaped gas tube crossing in front of the main liquid channel">
+          <path class="pipe-wall" d="M800 220 V340" fill="none" stroke-width="74" stroke-linecap="butt"></path>
+          <rect id="front-leg-gas" x="771" y="220" width="58" height="60" fill="var(--gas)"></rect>
+          <rect id="front-leg-liquid" class="main-liquid" x="771" y="280" width="58" height="60"></rect>
+        </g>
+
         <!-- Gas direction animation overlays -->
         <path class="gas-motion gas-guide gas-in-motion" d="M700 35 L777 112"></path>
         <path class="gas-motion gas-guide gas-out-motion" d="M823 112 L900 35"></path>
@@ -516,7 +523,7 @@
         <text x="435" y="395" font-size="29" font-style="italic">P<tspan baseline-shift="sub" font-size="18">liq</tspan></text>
         <path d="M500 365 V455" stroke="var(--line)" stroke-width="5" marker-end="url(#arrow-dark)"></path>
 
-        <text x="905" y="210" class="teal-label" font-size="29" font-style="italic">P(g)</text>
+        <text x="905" y="160" class="teal-label" font-size="29" font-style="italic">P(g)</text>
         <path d="M890 170 V235" stroke="var(--teal)" stroke-width="5" marker-end="url(#arrow-teal)"></path>
 
         <text x="655" y="29" class="teal-label port-label" font-size="24" font-weight="500">Gas inlet</text>
@@ -572,6 +579,8 @@
       const uLiquid = document.getElementById("u-liquid");
       const foamStopper = document.getElementById("foam-stopper");
       const stopperCallout = document.getElementById("stopper-callout");
+      const frontLegGas = document.getElementById("front-leg-gas");
+      const frontLegLiquid = document.getElementById("front-leg-liquid");
       const svgDeltaPressure = document.getElementById("svg-delta-pressure");
       const svgHeight = document.getElementById("svg-height");
       const svgState = document.getElementById("svg-state");
@@ -584,6 +593,8 @@
       const FIXED_STEP = 1 / 120;
       const NEUTRAL_Y = 280;
       const PIXELS_PER_METRE = 200;
+      const CROSSING_TOP_Y = 220;
+      const CROSSING_BOTTOM_Y = 340;
       const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
       const query = new URLSearchParams(window.location.search);
@@ -641,6 +652,7 @@
         const heightCm = currentHeight * 100;
         const foamY = NEUTRAL_Y - currentHeight * PIXELS_PER_METRE;
         const stopperOffset = foamY - NEUTRAL_Y;
+        const crossingInterfaceY = Math.min(CROSSING_BOTTOM_Y, Math.max(CROSSING_TOP_Y, foamY));
         const label = paused ? "Paused" : responseLabel(deltaMbar, targetHeight);
 
         liquidOutput.value = `${liquid.toFixed(1)} mbar`;
@@ -650,6 +662,9 @@
         motionState.textContent = label;
 
         uLiquid.setAttribute("d", liquidPath(foamY));
+        frontLegGas.setAttribute("height", (crossingInterfaceY - CROSSING_TOP_Y).toFixed(2));
+        frontLegLiquid.setAttribute("y", crossingInterfaceY.toFixed(2));
+        frontLegLiquid.setAttribute("height", (CROSSING_BOTTOM_Y - crossingInterfaceY).toFixed(2));
         foamStopper.setAttribute("transform", `translate(0 ${stopperOffset.toFixed(2)})`);
         stopperCallout.setAttribute("transform", `translate(0 ${stopperOffset.toFixed(2)})`);
 
