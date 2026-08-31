@@ -223,7 +223,13 @@
     .diagram .teal-label { fill: var(--teal); }
     .diagram .orange-label { fill: var(--orange-dark); }
     .diagram .scale-line { stroke: var(--muted); }
-    .diagram .scale-label { fill: var(--muted); }
+    .diagram .scale-label {
+      fill: var(--muted);
+      stroke: var(--surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+      paint-order: stroke fill;
+    }
 
     .pipe-wall { stroke: var(--line); }
     .pipe-gas { stroke: var(--gas); }
@@ -427,7 +433,7 @@
     <section class="diagram-shell" aria-label="Animated pressure difference model">
       <svg class="diagram" id="model-diagram" viewBox="0 0 1200 800" role="img" aria-labelledby="diagram-title diagram-description">
         <title id="diagram-title">Animated gas–liquid pressure difference model</title>
-        <desc id="diagram-description">A continuous liquid pipe feeds a U-tube through a T connection. A foam stopper in the right leg moves in response to the difference between liquid and gas pressure.</desc>
+        <desc id="diagram-description">A continuous liquid pipe feeds a U-tube through a T connection. A foam stopper in the right leg moves in response to the difference between liquid and gas pressure. At equal pressures, the stopper is level with the pressure reference at the centre of the T connection.</desc>
 
         <defs>
           <marker id="arrow-blue" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
@@ -457,7 +463,7 @@
               fill="none" stroke-width="58" stroke-linecap="butt" stroke-linejoin="round"></path>
 
         <!-- Dynamic liquid column -->
-        <path class="liquid-stroke" id="u-liquid" d="M560 300 L560 610 C560 714 650 765 735 728 C787 705 800 660 800 610 L800 455"
+        <path class="liquid-stroke" id="u-liquid" d="M560 300 L560 610 C560 714 650 765 735 728 C787 705 800 660 800 610 L800 280"
               fill="none" stroke-width="58" stroke-linecap="butt" stroke-linejoin="round"></path>
 
         <!-- Continuous main pipe, drawn in front of the independent right leg -->
@@ -484,20 +490,20 @@
 
         <!-- Foam stopper and zero reference -->
         <g id="foam-stopper" transform="translate(0 0)" filter="url(#stopper-shadow)" aria-label="Light foam stopper">
-          <rect x="767" y="441" width="66" height="28" rx="8" fill="var(--orange)" stroke="var(--orange-dark)" stroke-width="5"></rect>
-          <path d="M778 455 H822" stroke="#ffd4a5" stroke-width="5" stroke-linecap="round"></path>
+          <rect x="767" y="266" width="66" height="28" rx="8" fill="var(--orange)" stroke="var(--orange-dark)" stroke-width="5"></rect>
+          <path d="M778 280 H822" stroke="#ffd4a5" stroke-width="5" stroke-linecap="round"></path>
         </g>
 
         <!-- Fixed displacement scale: positive Δh is upward -->
         <g aria-label="Displacement scale in centimetres">
-          <text x="878" y="324" class="scale-label" font-size="19" font-weight="500">Δh (cm)</text>
-          <path class="scale-line" d="M870 355 V555" fill="none" stroke-width="3"></path>
-          <path class="scale-line" d="M858 355 H882 M862 405 H878 M858 455 H882 M862 505 H878 M858 555 H882" fill="none" stroke-width="3"></path>
-          <text x="892" y="361" class="scale-label" font-size="17">+50</text>
-          <text x="892" y="411" class="scale-label" font-size="17">+25</text>
-          <text x="892" y="461" class="scale-label" font-size="17">0</text>
-          <text x="892" y="511" class="scale-label" font-size="17">−25</text>
-          <text x="892" y="561" class="scale-label" font-size="17">−50</text>
+          <text x="668" y="158" class="scale-label" font-size="19" font-weight="500">Δh (cm)</text>
+          <path class="scale-line" d="M700 180 V380" fill="none" stroke-width="3"></path>
+          <path class="scale-line" d="M688 180 H712 M692 230 H708 M688 280 H712 M692 330 H708 M688 380 H712" fill="none" stroke-width="3"></path>
+          <text x="722" y="186" class="scale-label" font-size="17">+50</text>
+          <text x="722" y="236" class="scale-label" font-size="17">+25</text>
+          <text x="722" y="286" class="scale-label" font-size="17">0</text>
+          <text x="722" y="336" class="scale-label" font-size="17">−25</text>
+          <text x="722" y="386" class="scale-label" font-size="17">−50</text>
         </g>
 
         <!-- Labels and pressure arrows -->
@@ -519,9 +525,9 @@
         <path d="M823 112 L900 35" stroke="var(--teal)" stroke-width="5" marker-end="url(#arrow-teal)"></path>
 
         <g id="stopper-callout" transform="translate(0 0)" aria-label="Foam stopper callout">
-          <text x="952" y="480" class="orange-label stopper-label desktop-only" font-size="24" font-weight="500">Light foam stopper</text>
-          <text x="952" y="480" class="orange-label stopper-label mobile-only" font-size="24" font-weight="500">Foam stopper</text>
-          <path d="M940 470 C905 465 870 460 840 455" stroke="var(--orange-dark)" stroke-width="4" fill="none" marker-end="url(#arrow-orange)"></path>
+          <text x="952" y="305" class="orange-label stopper-label desktop-only" font-size="24" font-weight="500">Light foam stopper</text>
+          <text x="952" y="305" class="orange-label stopper-label mobile-only" font-size="24" font-weight="500">Foam stopper</text>
+          <path d="M940 295 C905 290 870 285 840 280" stroke="var(--orange-dark)" stroke-width="4" fill="none" marker-end="url(#arrow-orange)"></path>
         </g>
 
         <!-- Live values embedded in the model -->
@@ -544,7 +550,7 @@
       </div>
     </section>
 
-    <p class="footnote">Static equilibrium: Δh = [P<sub>liq</sub> − P(g)] / (ρg). Pressure is shown in mbar and displacement in cm. Foam mass and stopper–wall friction are neglected; transient damping represents bulk liquid losses only.</p>
+    <p class="footnote">Static equilibrium: Δh = [P<sub>liq</sub> − P(g)] / (ρg), measured from the elevation of the T-connection pressure reference. Therefore, P<sub>liq</sub> = P(g) places the stopper at Δh = 0 on the main-channel centreline. Pressure is shown in mbar and displacement in cm. Foam mass and stopper–wall friction are neglected; transient damping represents bulk liquid losses only.</p>
   </main>
 
   <script>
@@ -576,7 +582,7 @@
       const NATURAL_FREQUENCY = 4;
       const DAMPING_RATIO = 0.45;
       const FIXED_STEP = 1 / 120;
-      const NEUTRAL_Y = 455;
+      const NEUTRAL_Y = 280;
       const PIXELS_PER_METRE = 200;
       const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 

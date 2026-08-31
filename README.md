@@ -7,6 +7,7 @@ An interactive, responsive demonstration of the pressure difference between a li
 - Working liquid: water, density 998 kg/m³
 - Liquid and gas pressure range: 0–50 mbar
 - Static relation: `Δh = [P_liq − P(g)] / (ρg)`
+- Zero-displacement reference: centreline elevation of the T connection
 - Pressure unit: mbar
 - Displacement unit: cm
 
