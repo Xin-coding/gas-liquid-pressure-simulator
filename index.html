@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive water-column simulation of the pressure difference between a liquid line and a gas line.">
+  <title>Gas–Liquid Pressure Difference Simulator</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f3f7fb;
+      --surface: #ffffff;
+      --surface-soft: #eef6fa;
+      --text: #172b3a;
+      --muted: #617482;
+      --line: #263746;
+      --border: #cfdae2;
+      --liquid: #55b7e8;
+      --liquid-light: #b5e3f7;
+      --gas: #eaf7fc;
+      --teal: #168b9b;
+      --blue: #0877b5;
+      --orange: #f28c28;
+      --orange-dark: #a84a15;
+      --focus: #0877b5;
+      --shadow: 0 18px 50px rgba(28, 58, 78, 0.12);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1720;
+        --surface: #14232e;
+        --surface-soft: #18303d;
+        --text: #edf6fb;
+        --muted: #a8bbc7;
+        --line: #d1e0e8;
+        --border: #35505f;
+        --liquid: #3d9fce;
+        --liquid-light: #79c7e9;
+        --gas: #24404d;
+        --teal: #47c4d0;
+        --blue: #5cbcf0;
+        --orange: #ff9d3d;
+        --orange-dark: #ffbd7c;
+        --focus: #72c7f1;
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { max-width: 100%; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+
+    button, input { font: inherit; }
+
+    .simulator {
+      width: min(1180px, calc(100% - 32px));
+      margin: 28px auto;
+    }
+
+    .page-heading {
+      margin-bottom: 18px;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.45rem, 3vw, 2.25rem);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      overflow-wrap: anywhere;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+      overflow-wrap: anywhere;
+    }
+
+    .mobile-break { display: none; }
+
+    .control-panel {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) minmax(220px, 1fr) auto;
+      gap: 18px;
+      align-items: end;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .control label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 9px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .control output,
+    .reading,
+    .diagram-value {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .range-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      min-height: 32px;
+      margin: 0;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    input[type="range"]:focus-visible,
+    button:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--focus) 42%, transparent);
+      outline-offset: 3px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding-bottom: 1px;
+    }
+
+    button {
+      min-height: 42px;
+      padding: 0 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-soft);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    button:hover { border-color: var(--focus); }
+
+    #play-pause {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+
+    .result-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 18px;
+      margin: 14px 2px 10px;
+      min-height: 28px;
+      color: var(--muted);
+    }
+
+    .result-line strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .state {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+
+    .state::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--teal);
+    }
+
+    .diagram-shell {
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .diagram {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 360px;
+      color: var(--line);
+    }
+
+    .diagram text {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      fill: var(--text);
+    }
+
+    .diagram .secondary-label { fill: var(--muted); }
+    .diagram .blue-label { fill: var(--blue); }
+    .diagram .teal-label { fill: var(--teal); }
+    .diagram .orange-label { fill: var(--orange-dark); }
+    .diagram .scale-line { stroke: var(--muted); }
+    .diagram .scale-label { fill: var(--muted); }
+
+    .pipe-wall { stroke: var(--line); }
+    .pipe-gas { stroke: var(--gas); }
+    .liquid-stroke { stroke: var(--liquid); }
+    .main-liquid { fill: var(--liquid); }
+    .liquid-highlight { stroke: var(--liquid-light); }
+    .gas-guide { stroke: var(--teal); }
+
+    .flow-particle {
+      fill: color-mix(in srgb, var(--liquid-light) 78%, transparent);
+      animation: liquid-flow 3.4s linear infinite;
+    }
+    .flow-particle:nth-child(2) { animation-delay: -0.8s; }
+    .flow-particle:nth-child(3) { animation-delay: -1.6s; }
+    .flow-particle:nth-child(4) { animation-delay: -2.4s; }
+    .flow-particle:nth-child(5) { animation-delay: -3.2s; }
+
+    @keyframes liquid-flow {
+      from { transform: translateX(-160px); }
+      to { transform: translateX(1040px); }
+    }
+
+    .gas-motion {
+      opacity: 0;
+      stroke-dasharray: 8 20;
+      stroke-width: 5;
+      fill: none;
+      pointer-events: none;
+    }
+
+    .gas-in-active .gas-in-motion {
+      opacity: 0.9;
+      animation: gas-in 0.65s linear infinite;
+    }
+
+    .gas-out-active .gas-out-motion {
+      opacity: 0.9;
+      animation: gas-out 0.65s linear infinite;
+    }
+
+    @keyframes gas-in { to { stroke-dashoffset: -28; } }
+    @keyframes gas-out { to { stroke-dashoffset: 28; } }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      padding: 12px 18px 16px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .swatch {
+      width: 20px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--liquid);
+    }
+
+    .swatch.gas {
+      background: var(--gas);
+      border: 1px solid var(--border);
+    }
+
+    .swatch.foam { background: var(--orange); }
+
+    .footnote {
+      margin: 10px 2px 0;
+      color: var(--muted);
+      font-size: 0.83rem;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 760px) {
+      .simulator {
+        width: calc(100% - 20px);
+        max-width: 720px;
+        margin: 14px auto 22px;
+        min-width: 0;
+      }
+
+      .simulator > * {
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      h1 {
+        white-space: normal;
+        word-break: break-word;
+      }
+
+      .control-panel {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 14px;
+        min-width: 0;
+      }
+
+      .control { min-width: 0; }
+      .control label {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: baseline;
+      }
+      .control label span { min-width: 0; }
+      .control output { justify-self: end; }
+      .buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+        min-width: 0;
+      }
+      .buttons button {
+        min-width: 0;
+        padding-inline: 10px;
+      }
+      .diagram { min-height: 300px; }
+      .result-line { margin-top: 10px; }
+      .subtitle, .footnote { max-width: 100%; }
+    }
+
+    @media (max-width: 600px) {
+      .mobile-break { display: initial; }
+      .diagram { min-height: 0; }
+      .diagram .mobile-hide { display: none; }
+      .legend { padding-top: 8px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="simulator" id="pressure-simulator">
+    <header class="page-heading">
+      <h1>Gas–Liquid Pressure<br class="mobile-break"> Difference Simulator</h1>
+      <p class="subtitle"><span>Working liquid: water (ρ = 998 kg/m³)</span> · <span>pressure range: 0–50 mbar</span> · <span>massless, frictionless foam stopper</span></p>
+    </header>
+
+    <section class="control-panel" aria-label="Pressure controls">
+      <div class="control">
+        <label for="liquid-pressure">
+          <span>Liquid pressure, P<sub>liq</sub></span>
+          <output id="liquid-pressure-output" for="liquid-pressure">25.0 mbar</output>
+        </label>
+        <input id="liquid-pressure" type="range" min="0" max="50" step="0.1" value="25" aria-label="Liquid pressure P liq, from 0 to 50 mbar">
+        <div class="range-meta" aria-hidden="true"><span>0 mbar</span><span>50 mbar</span></div>
+      </div>
+
+      <div class="control">
+        <label for="gas-pressure">
+          <span>Gas pressure, P(g)</span>
+          <output id="gas-pressure-output" for="gas-pressure">25.0 mbar</output>
+        </label>
+        <input id="gas-pressure" type="range" min="0" max="50" step="0.1" value="25" aria-label="Gas pressure P of g, from 0 to 50 mbar">
+        <div class="range-meta" aria-hidden="true"><span>0 mbar</span><span>50 mbar</span></div>
+      </div>
+
+      <div class="buttons">
+        <button id="play-pause" type="button" aria-pressed="false">Pause</button>
+        <button id="reset" type="button">Reset</button>
+      </div>
+    </section>
+
+    <div class="result-line" aria-hidden="true">
+      <span>ΔP <strong class="reading" id="delta-pressure-readout">0.0 mbar</strong></span>
+      <span>Δh <strong class="reading" id="height-readout">0.00 cm</strong></span>
+      <span class="state" id="motion-state">Balanced</span>
+    </div>
+    <div class="sr-only" id="screen-reader-status" aria-live="polite" aria-atomic="true"></div>
+
+    <section class="diagram-shell" aria-label="Animated pressure difference model">
+      <svg class="diagram" id="model-diagram" viewBox="0 0 1200 800" role="img" aria-labelledby="diagram-title diagram-description">
+        <title id="diagram-title">Animated gas–liquid pressure difference model</title>
+        <desc id="diagram-description">A continuous liquid pipe feeds a U-tube through a T connection. A foam stopper in the right leg moves in response to the difference between liquid and gas pressure.</desc>
+
+        <defs>
+          <marker id="arrow-blue" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M1 1 11 6 1 11Z" fill="var(--blue)"></path>
+          </marker>
+          <marker id="arrow-teal" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M1 1 11 6 1 11Z" fill="var(--teal)"></path>
+          </marker>
+          <marker id="arrow-dark" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M1 1 11 6 1 11Z" fill="var(--line)"></path>
+          </marker>
+          <marker id="arrow-orange" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M1 1 11 6 1 11Z" fill="var(--orange-dark)"></path>
+          </marker>
+          <clipPath id="main-flow-clip">
+            <rect x="70" y="250" width="1060" height="60" rx="2"></rect>
+          </clipPath>
+          <filter id="stopper-shadow" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#172b3a" flood-opacity="0.22"></feDropShadow>
+          </filter>
+        </defs>
+
+        <!-- U-tube and unified Y-shaped gas branch -->
+        <path class="pipe-wall" d="M560 310 L560 610 C560 714 650 765 735 728 C787 705 800 660 800 610 L800 135 M800 135 L740 75 M800 135 L865 70"
+              fill="none" stroke-width="74" stroke-linecap="butt" stroke-linejoin="round"></path>
+        <path class="pipe-gas" d="M560 310 L560 610 C560 714 650 765 735 728 C787 705 800 660 800 610 L800 135 M800 135 L740 75 M800 135 L865 70"
+              fill="none" stroke-width="58" stroke-linecap="butt" stroke-linejoin="round"></path>
+
+        <!-- Dynamic liquid column -->
+        <path class="liquid-stroke" id="u-liquid" d="M560 300 L560 610 C560 714 650 765 735 728 C787 705 800 660 800 610 L800 455"
+              fill="none" stroke-width="58" stroke-linecap="butt" stroke-linejoin="round"></path>
+
+        <!-- Continuous main pipe, drawn in front of the independent right leg -->
+        <g aria-label="Continuous main liquid flow channel">
+          <rect class="main-liquid" x="70" y="250" width="1060" height="60"></rect>
+          <path class="pipe-wall" d="M70 250 H1130 M70 310 H523 M597 310 H1130" fill="none" stroke-width="7" stroke-linecap="round"></path>
+          <path class="liquid-highlight" d="M82 265 H1118" fill="none" stroke-width="14" stroke-linecap="round"></path>
+          <g clip-path="url(#main-flow-clip)" aria-hidden="true">
+            <circle class="flow-particle" cx="170" cy="288" r="8"></circle>
+            <circle class="flow-particle" cx="380" cy="288" r="8"></circle>
+            <circle class="flow-particle" cx="590" cy="288" r="8"></circle>
+            <circle class="flow-particle" cx="800" cy="288" r="8"></circle>
+            <circle class="flow-particle" cx="1010" cy="288" r="8"></circle>
+          </g>
+        </g>
+
+        <!-- T-junction side walls and uninterrupted liquid connection -->
+        <path class="pipe-wall" d="M523 310 V338 M597 310 V338" fill="none" stroke-width="7" stroke-linecap="round"></path>
+        <rect class="main-liquid" x="531" y="300" width="58" height="46"></rect>
+
+        <!-- Gas direction animation overlays -->
+        <path class="gas-motion gas-guide gas-in-motion" d="M700 35 L777 112"></path>
+        <path class="gas-motion gas-guide gas-out-motion" d="M823 112 L900 35"></path>
+
+        <!-- Foam stopper and zero reference -->
+        <g id="foam-stopper" transform="translate(0 0)" filter="url(#stopper-shadow)" aria-label="Light foam stopper">
+          <rect x="767" y="441" width="66" height="28" rx="8" fill="var(--orange)" stroke="var(--orange-dark)" stroke-width="5"></rect>
+          <path d="M778 455 H822" stroke="#ffd4a5" stroke-width="5" stroke-linecap="round"></path>
+        </g>
+
+        <!-- Fixed displacement scale: positive Δh is upward -->
+        <g aria-label="Displacement scale in centimetres">
+          <text x="878" y="324" class="scale-label" font-size="19" font-weight="500">Δh (cm)</text>
+          <path class="scale-line" d="M870 355 V555" fill="none" stroke-width="3"></path>
+          <path class="scale-line" d="M858 355 H882 M862 405 H878 M858 455 H882 M862 505 H878 M858 555 H882" fill="none" stroke-width="3"></path>
+          <text x="892" y="361" class="scale-label" font-size="17">+50</text>
+          <text x="892" y="411" class="scale-label" font-size="17">+25</text>
+          <text x="892" y="461" class="scale-label" font-size="17">0</text>
+          <text x="892" y="511" class="scale-label" font-size="17">−25</text>
+          <text x="892" y="561" class="scale-label" font-size="17">−50</text>
+        </g>
+
+        <!-- Labels and pressure arrows -->
+        <path d="M115 190 H275" stroke="var(--blue)" stroke-width="7" stroke-linecap="round" marker-end="url(#arrow-blue)"></path>
+        <text x="305" y="205" class="blue-label" font-size="34" font-weight="500">Liquid flow</text>
+
+        <text x="485" y="185" font-size="28" font-weight="500">T-tube</text>
+        <path d="M565 195 C555 215 550 232 550 244" stroke="var(--line)" stroke-width="5" fill="none" marker-end="url(#arrow-dark)"></path>
+
+        <text x="435" y="395" font-size="29" font-style="italic">P<tspan baseline-shift="sub" font-size="18">liq</tspan></text>
+        <path d="M500 365 V455" stroke="var(--line)" stroke-width="5" marker-end="url(#arrow-dark)"></path>
+
+        <text x="905" y="210" class="teal-label" font-size="29" font-style="italic">P(g)</text>
+        <path d="M890 170 V235" stroke="var(--teal)" stroke-width="5" marker-end="url(#arrow-teal)"></path>
+
+        <text x="655" y="29" class="teal-label" font-size="24" font-weight="500">Gas inlet</text>
+        <path d="M700 35 L777 112" stroke="var(--teal)" stroke-width="5" marker-end="url(#arrow-teal)"></path>
+        <text x="880" y="29" class="teal-label" font-size="24" font-weight="500">Gas outlet</text>
+        <path d="M823 112 L900 35" stroke="var(--teal)" stroke-width="5" marker-end="url(#arrow-teal)"></path>
+
+        <g id="stopper-callout" transform="translate(0 0)" aria-label="Foam stopper callout">
+          <text x="952" y="480" class="orange-label" font-size="24" font-weight="500">Light foam stopper</text>
+          <path d="M940 470 C905 465 870 460 840 455" stroke="var(--orange-dark)" stroke-width="4" fill="none" marker-end="url(#arrow-orange)"></path>
+        </g>
+
+        <!-- Live values embedded in the model -->
+        <g class="mobile-hide" transform="translate(85 680)">
+          <text x="0" y="0" class="secondary-label" font-size="17">PRESSURE DIFFERENCE</text>
+          <text x="0" y="39" id="svg-delta-pressure" class="diagram-value" font-size="31" font-weight="500">ΔP = 0.0 mbar</text>
+          <text x="0" y="76" id="svg-height" class="diagram-value" font-size="25">Δh = 0.00 cm</text>
+        </g>
+
+        <g class="mobile-hide" transform="translate(925 680)">
+          <text x="0" y="0" class="secondary-label" font-size="17">CURRENT RESPONSE</text>
+          <text x="0" y="39" id="svg-state" class="diagram-value" font-size="27" font-weight="500">Balanced</text>
+        </g>
+      </svg>
+
+      <div class="legend" aria-label="Color legend">
+        <span><i class="swatch" aria-hidden="true"></i> liquid</span>
+        <span><i class="swatch gas" aria-hidden="true"></i> gas</span>
+        <span><i class="swatch foam" aria-hidden="true"></i> foam stopper</span>
+      </div>
+    </section>
+
+    <p class="footnote">Static equilibrium: Δh = [P<sub>liq</sub> − P(g)] / (ρg). Pressure is shown in mbar and displacement in cm. Foam mass and stopper–wall friction are neglected; transient damping represents bulk liquid losses only.</p>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const root = document.getElementById("pressure-simulator");
+      const diagram = document.getElementById("model-diagram");
+      const liquidInput = document.getElementById("liquid-pressure");
+      const gasInput = document.getElementById("gas-pressure");
+      const liquidOutput = document.getElementById("liquid-pressure-output");
+      const gasOutput = document.getElementById("gas-pressure-output");
+      const deltaReadout = document.getElementById("delta-pressure-readout");
+      const heightReadout = document.getElementById("height-readout");
+      const motionState = document.getElementById("motion-state");
+      const screenReaderStatus = document.getElementById("screen-reader-status");
+      const playPauseButton = document.getElementById("play-pause");
+      const resetButton = document.getElementById("reset");
+      const uLiquid = document.getElementById("u-liquid");
+      const foamStopper = document.getElementById("foam-stopper");
+      const stopperCallout = document.getElementById("stopper-callout");
+      const svgDeltaPressure = document.getElementById("svg-delta-pressure");
+      const svgHeight = document.getElementById("svg-height");
+      const svgState = document.getElementById("svg-state");
+
+      const RHO_WATER = 998;
+      const GRAVITY = 9.81;
+      const MBAR_TO_PA = 100;
+      const NATURAL_FREQUENCY = 4;
+      const DAMPING_RATIO = 0.45;
+      const FIXED_STEP = 1 / 120;
+      const NEUTRAL_Y = 455;
+      const PIXELS_PER_METRE = 200;
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      const query = new URLSearchParams(window.location.search);
+      const queryLiquid = Number(query.get("pliq"));
+      const queryGas = Number(query.get("pg"));
+      if (query.has("pliq") && Number.isFinite(queryLiquid)) {
+        liquidInput.value = String(Math.min(50, Math.max(0, queryLiquid)));
+      }
+      if (query.has("pg") && Number.isFinite(queryGas)) {
+        gasInput.value = String(Math.min(50, Math.max(0, queryGas)));
+      }
+
+      let currentHeight = query.get("instant") === "1" ? pressureValues().targetHeight : 0;
+      let velocity = 0;
+      let paused = false;
+      let previousTime = performance.now();
+      let accumulator = 0;
+      let previousGasPressure = Number(gasInput.value);
+      let gasPulseTimer = 0;
+
+      function pressureValues() {
+        const liquid = Number(liquidInput.value);
+        const gas = Number(gasInput.value);
+        const deltaMbar = liquid - gas;
+        const targetHeight = deltaMbar * MBAR_TO_PA / (RHO_WATER * GRAVITY);
+        return { liquid, gas, deltaMbar, targetHeight };
+      }
+
+      function signed(value, digits) {
+        if (Math.abs(value) < Math.pow(10, -digits) / 2) return (0).toFixed(digits);
+        return `${value > 0 ? "+" : ""}${value.toFixed(digits)}`;
+      }
+
+      function responseLabel(deltaMbar, targetHeight) {
+        if (Math.abs(deltaMbar) < 0.05 && Math.abs(currentHeight) < 0.0005 && Math.abs(velocity) < 0.0005) {
+          return "Balanced";
+        }
+        const error = targetHeight - currentHeight;
+        if (Math.abs(error) < 0.0008 && Math.abs(velocity) < 0.001) return "At equilibrium";
+        if (velocity < -0.001) return "Foam stopper moving down";
+        if (velocity > 0.001) return "Foam stopper moving up";
+        return error > 0 ? "Pressure drives stopper up" : "Pressure drives stopper down";
+      }
+
+      function liquidPath(foamY) {
+        return `M560 300 L560 610 C560 714 650 765 735 728 C787 705 800 660 800 610 L800 ${foamY.toFixed(2)}`;
+      }
+
+      function updateDiagramViewport() {
+        diagram.setAttribute("viewBox", window.innerWidth <= 600 ? "300 0 900 800" : "0 0 1200 800");
+      }
+
+      function updateVisuals() {
+        const { liquid, gas, deltaMbar, targetHeight } = pressureValues();
+        const heightCm = currentHeight * 100;
+        const foamY = NEUTRAL_Y - currentHeight * PIXELS_PER_METRE;
+        const stopperOffset = foamY - NEUTRAL_Y;
+        const label = paused ? "Paused" : responseLabel(deltaMbar, targetHeight);
+
+        liquidOutput.value = `${liquid.toFixed(1)} mbar`;
+        gasOutput.value = `${gas.toFixed(1)} mbar`;
+        deltaReadout.textContent = `${signed(deltaMbar, 1)} mbar`;
+        heightReadout.textContent = `${signed(heightCm, 2)} cm`;
+        motionState.textContent = label;
+
+        uLiquid.setAttribute("d", liquidPath(foamY));
+        foamStopper.setAttribute("transform", `translate(0 ${stopperOffset.toFixed(2)})`);
+        stopperCallout.setAttribute("transform", `translate(0 ${stopperOffset.toFixed(2)})`);
+
+        svgDeltaPressure.textContent = `ΔP = ${signed(deltaMbar, 1)} mbar`;
+        svgHeight.textContent = `Δh = ${signed(heightCm, 2)} cm`;
+        svgState.textContent = label;
+      }
+
+      function announceTarget() {
+        const { deltaMbar, targetHeight } = pressureValues();
+        const direction = Math.abs(deltaMbar) < 0.05 ? "balanced" : deltaMbar > 0 ? "upward" : "downward";
+        screenReaderStatus.textContent = `Pressure difference ${signed(deltaMbar, 1)} mbar. Equilibrium displacement ${signed(targetHeight * 100, 2)} centimetres, ${direction}.`;
+      }
+
+      function pulseGas(direction) {
+        window.clearTimeout(gasPulseTimer);
+        diagram.classList.remove("gas-in-active", "gas-out-active");
+        if (direction > 0) diagram.classList.add("gas-in-active");
+        if (direction < 0) diagram.classList.add("gas-out-active");
+        gasPulseTimer = window.setTimeout(() => {
+          diagram.classList.remove("gas-in-active", "gas-out-active");
+        }, 1100);
+      }
+
+      function handlePressureInput(event) {
+        if (event.target === gasInput) {
+          const nextGasPressure = Number(gasInput.value);
+          pulseGas(Math.sign(nextGasPressure - previousGasPressure));
+          previousGasPressure = nextGasPressure;
+        }
+        if (prefersReducedMotion.matches) {
+          currentHeight = pressureValues().targetHeight;
+          velocity = 0;
+        }
+        updateVisuals();
+        announceTarget();
+      }
+
+      function simulateStep(dt) {
+        const { targetHeight } = pressureValues();
+        const omegaSquared = NATURAL_FREQUENCY * NATURAL_FREQUENCY;
+        const acceleration = omegaSquared * (targetHeight - currentHeight)
+          - 2 * DAMPING_RATIO * NATURAL_FREQUENCY * velocity;
+        velocity += acceleration * dt;
+        currentHeight += velocity * dt;
+      }
+
+      function animationFrame(now) {
+        const elapsed = Math.min((now - previousTime) / 1000, 0.05);
+        previousTime = now;
+
+        if (!paused) {
+          if (prefersReducedMotion.matches) {
+            currentHeight = pressureValues().targetHeight;
+            velocity = 0;
+          } else {
+            accumulator += elapsed;
+            while (accumulator >= FIXED_STEP) {
+              simulateStep(FIXED_STEP);
+              accumulator -= FIXED_STEP;
+            }
+          }
+        }
+
+        updateVisuals();
+        window.requestAnimationFrame(animationFrame);
+      }
+
+      function togglePause() {
+        paused = !paused;
+        playPauseButton.textContent = paused ? "Play" : "Pause";
+        playPauseButton.setAttribute("aria-pressed", String(paused));
+        screenReaderStatus.textContent = paused ? "Simulation paused." : "Simulation resumed.";
+        previousTime = performance.now();
+        accumulator = 0;
+        updateVisuals();
+      }
+
+      function resetSimulation() {
+        liquidInput.value = "25";
+        gasInput.value = "25";
+        previousGasPressure = 25;
+        currentHeight = 0;
+        velocity = 0;
+        paused = false;
+        accumulator = 0;
+        playPauseButton.textContent = "Pause";
+        playPauseButton.setAttribute("aria-pressed", "false");
+        diagram.classList.remove("gas-in-active", "gas-out-active");
+        screenReaderStatus.textContent = "Simulation reset. Both pressures are 25.0 mbar and the system is balanced.";
+        updateVisuals();
+      }
+
+      liquidInput.addEventListener("input", handlePressureInput);
+      gasInput.addEventListener("input", handlePressureInput);
+      playPauseButton.addEventListener("click", togglePause);
+      resetButton.addEventListener("click", resetSimulation);
+      window.addEventListener("resize", updateDiagramViewport);
+      prefersReducedMotion.addEventListener?.("change", () => {
+        accumulator = 0;
+        updateVisuals();
+      });
+
+      root.dataset.ready = "true";
+      updateDiagramViewport();
+      updateVisuals();
+      window.requestAnimationFrame(animationFrame);
+    })();
+  </script>
+</body>
+</html>
